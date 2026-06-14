@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confirmação de Matrícula • Colégio Molowini</title>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="molowini1.png" alt="Logo">
+        Colégio Molowini
+    </div>
+
+    <div class="aluno-info">
+        <img id="fotoAluno" src="" alt="Foto do Aluno">
+        <div>
+            <strong id="nomeAlunoHeader"></strong>
+            <small>Aluno</small>
+        </div>
+    </div>
+
+    <button onclick="voltar()" class="btn-sair">
+        Sair
+    </button>
+</header>
+
+<main>
+    <div class="confirm-card" id="confirmCard">
+
+        <div class="doc-header">
+            <h2>Confirmação de Matrícula</h2>
+            <p>Preencha os dados para finalizar sua matrícula</p>
+        </div>
+
+        <div id="formContainer">
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Nome do Aluno *</label>
+                    <input type="text" id="nomeAluno" placeholder="Seu nome completo">
+                </div>
+                <div class="input-group">
+                    <label>Nome do Encarregado *</label>
+                    <input type="text" id="nomeEnc" placeholder="Nome do responsável">
+                </div>
+                <div class="input-group">
+                    <label>Telefone *</label>
+                    <input type="tel" id="telefone" placeholder="+244 9XX XXX XXX">
+                </div>
+                <div class="input-group">
+                    <label>Classe / Curso *</label>
+                    <select id="classe">
+                        <option value="">Selecione...</option>
+                        <option value="Enfermagem">Enfermagem</option>
+                        <option value="Farmácia">Farmácia</option>
+                        <option value="Análises Clínicas">Análises Clínicas</option>
+                        <option value="Saúde Oral">Saúde Oral</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Documento de Confirmação (BI, Fotografia, etc.) *</label>
+                <input type="file" id="docConfirmacao" accept="image/*,.pdf">
+            </div>
+
+            <button class="btn-confirmar" onclick="confirmarAluno()">
+                Enviar Confirmação de Matrícula
+            </button>
+        </div>
+
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-box">
+            <h3>Colégio Molowini</h3>
+            <p>Excelência em formação na área da saúde desde 2024.</p>
+        </div>
+        <div class="footer-box">
+            <h3>Links Rápidos</h3>
+            <p><a href="#" class="footer-link">Início</a></p>
+            <p><a href="#" class="footer-link">Cursos</a></p>
+            <p><a href="#" class="footer-link">Matrícula</a></p>
+        </div>
+        <div class="footer-box">
+            <h3>Contato</h3>
+            <p>📧 molowini@edu.ao</p>
+            <p>📞 +244 923 622 786</p>
+            <p>📍 Luanda, Angola</p>
+        </div>
+    </div>
+
+<script>
+// ==================== CARREGAR PERFIL ====================
+let aluno = JSON.parse(localStorage.getItem("aluno_logado"));
+
+if(!aluno){
+    alert("Sessão expirada. Faça login novamente.");
+    window.location.href = "login.html";
+}
+
+document.getElementById("nomeAlunoHeader").textContent = aluno.nome || "Aluno";
+document.getElementById("fotoAluno").src = aluno.foto || "https://via.placeholder.com/45";
+document.getElementById("nomeAluno").value = aluno.nome || "";
+
+// ==================== CONFIRMAR MATRÍCULA ====================
+async function confirmarAluno(){
+    const nomeAluno = document.getElementById("nomeAluno").value.trim();
+    const nomeEnc = document.getElementById("nomeEnc").value.trim();
+    const telefone = document.getElementById("telefone").value.trim();
+    const classe = document.getElementById("classe").value;
+    const doc = document.getElementById("docConfirmacao").files[0];
+
+    if(!nomeAluno || !nomeEnc || !telefone || !classe || !doc){
+        alert("❌ Por favor preencha todos os campos obrigatórios e anexe um documento.");
+        return;
+    }
+
+    // Efeito de carregamento
+    const btn = document.querySelector(".btn-confirmar");
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.innerHTML = "Enviando...";
+
+    // Simulação de envio
+    await new Promise(r => setTimeout(r, 1400));
+
+    // Salvar confirmação
+    let confirmacoes = JSON.parse(localStorage.getItem("confirmacoes") || "[]");
+
+    confirmacoes.push({
+        aluno: nomeAluno,
+        encarregado: nomeEnc,
+        telefone: telefone,
+        curso: classe,
+        documento: doc.name,
+        data: new Date().toLocaleString('pt-BR'),
+        status: "Pendente"
+    });
+
+    localStorage.setItem("confirmacoes", JSON.stringify(confirmacoes));
+
+    // Mostrar tela de sucesso
+    document.getElementById("formContainer").innerHTML = `
+        <div class="success">
+            <h2>✅ Confirmação Enviada com Sucesso!</h2>
+            <p class="message-note">
+                Obrigado, <strong>${nomeAluno}</strong>!<br><br>
+                Seus documentos foram recebidos pela Secretaria.
+            </p>
+            <p class="text-primary">
+                Compareça à secretaria dentro de 7 dias úteis com os originais.
+            </p>
+            <button onclick="window.location.reload()" 
+                    class="btn-primary mt-25">
+                Fazer Nova Confirmação
+            </button>
+        </div>
+    `;
+}
+
+function voltar(){
+    window.location.href = "aluno.html";
+}
+</script>
+
+</body>
+</html>

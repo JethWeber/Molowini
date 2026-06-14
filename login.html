@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login • Colégio Molowini</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+:root {
+    --cyan:    #00eaff;
+    --cyan-dim:#00b8cc;
+    --blue:    #4da6ff;
+    --navy:    #0a1a2f;
+    --navy2:   #0d2240;
+    --navy3:   #112a4a;
+    --glass:   rgba(255, 255, 255, 0.06);
+    --glass2:  rgba(255, 255, 255, 0.11);
+    --border:  rgba(0, 234, 255, 0.13);
+    --border2: rgba(0, 234, 255, 0.28);
+    --text:    #e8f4ff;
+    --muted:   #7a9bb5;
+    --danger:  #ff4d6d;
+    --success: #43e97b;
+    --radius:  14px;
+}
+
+*, *::before, *::after { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+header {
+    height: 70px;
+    background: rgba(13, 34, 64, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0; width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    z-index: 1000;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: var(--cyan);
+}
+
+.logo img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--cyan);
+}
+
+.btn-sair {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.88rem;
+    transition: all 0.2s;
+}
+
+.btn-sair:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0, 234, 255, 0.05);
+}
+
+/* ── CONTAINER CENTRAL ── */
+.container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 20px 60px;
+}
+
+.login-box {
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px 30px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    text-align: center;
+}
+
+.login-box h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 30px;
+}
+
+/* ── INPUTS MULTIUSO ── */
+.input-group {
+    position: relative;
+    margin-bottom: 18px;
+    text-align: left;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.input-group input:focus {
+    border-color: var(--cyan);
+    background: var(--glass2);
+    box-shadow: 0 0 10px rgba(0, 234, 255, 0.15);
+}
+
+.input-group input::placeholder {
+    color: #4f7496;
+}
+
+.input-group .eye {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 1.1rem;
+    user-select: none;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+.input-group .eye:hover {
+    opacity: 1;
+}
+
+/* ── BOTÕES ── */
+.btn-action {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    color: #001830;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.btn-action:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 234, 255, 0.3);
+}
+
+.btn-action:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.forgot {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s;
+    text-decoration: none;
+}
+
+.forgot:hover {
+    color: var(--cyan);
+}
+
+#msg {
+    margin-top: 20px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    min-height: 20px;
+}
+
+/* ── SPINNER DE LOADING ── */
+.spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #001830;
+    border-bottom-color: transparent;
+    border-radius: 50%;
+    display: inline-block;
+    animation: rotation 0.6s linear infinite;
+}
+
+@keyframes rotation {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ── FOOTER PREMIUM ── */
+.footer {
+    background: #050c16;
+    border-top: 1px solid var(--border);
+    padding: 40px 20px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: auto;
+}
+
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+}
+
+.footer-box h3 {
+    color: var(--cyan);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+}
+
+.footer-box p {
+    line-height: 1.6;
+}
+
+.footer-link {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.footer-link:hover {
+    color: var(--text);
+}
+
+@media(max-width: 768px) {
+    header { padding: 0 20px; }
+    .footer-container { grid-template-columns: 1fr; gap: 20px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <img src="molowini1.png" alt="Logo Molowini">
+        Colégio Molowini
+    </div>
+    <button onclick="sair()" class="btn-sair">← Sair</button>
+</header>
+
+<div class="container">
+    <div class="login-box">
+        <h2 id="titulo">Bem-vindo de volta</h2>
+        <p class="subtitle" id="subtitle">Faça login para continuar</p>
+
+        <div class="input-group">
+            <input type="text" id="user" placeholder="Usuário ou ID" autocomplete="off">
+        </div>
+
+        <div class="input-group">
+            <input type="password" id="pass" placeholder="Senha" autocomplete="off">
+            <span class="eye" onclick="togglePassword('pass')">👁️</span>
+        </div>
+
+        <button id="btnAction" class="btn-action" onclick="acao()">
+            Entrar
+        </button>
+
+        <div class="forgot" onclick="esqueciSenha()">Esqueci a minha senha</div>
+
+        <div id="msg"></div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-box">
+            <h3>Colégio Molowini</h3>
+            <p>Excelência em formação na área da saúde desde 2024.</p>
+        </div>
+        <div class="footer-box">
+            <h3>Links Rápidos</h3>
+            <p><a href="#" class="footer-link">Início</a></p>
+            <p><a href="#" class="footer-link">Cursos</a></p>
+            <p><a href="#" class="footer-link">Matrícula</a></p>
+        </div>
+        <div class="footer-box">
+            <h3>Contato</h3>
+            <p>📧 molowini@edu.ao</p>
+            <p>📞 +244 923 622 786</p>
+            <p>📍 Luanda, Angola</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+// Alternar visualização da senha
+function togglePassword(id) {
+    const input = document.getElementById(id);
+    const eye = input.parentElement.querySelector('.eye');
+    if (input.type === "password") {
+        input.type = "text";
+        eye.textContent = "🙈";
+    } else {
+        input.type = "password";
+        eye.textContent = "👁️";
+    }
+}
+
+function mostrarMsg(texto, cor) {
+    const msg = document.getElementById("msg");
+    msg.style.color = cor;
+    msg.innerHTML = texto;
+}
+
+async function acao() {
+    const btn = document.getElementById("btnAction");
+    const originalText = btn.textContent;
+
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner"></span> Verificando...`;
+
+    const user = document.getElementById("user").value.trim();
+    const pass = document.getElementById("pass").value.trim();
+
+    if (!user || !pass) {
+        mostrarMsg("❌ Preencha usuário e senha!", "var(--danger)");
+        resetButton(btn, originalText);
+        return;
+    }
+
+    try {
+        const response = await fetch('api/login.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user, pass })
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.error || 'Falha no login');
+        }
+
+        const aluno = result.user;
+        localStorage.setItem("aluno_logado", JSON.stringify(aluno));
+
+        mostrarMsg("✅ Login bem-sucedido! Redirecionando...", "var(--success)");
+        
+        // Define o alvo com base no cargo retornado pelo sistema
+        const target = aluno.role === 'admin' ? 'areaadm.html' : aluno.role === 'secretaria' ? 'secretaria.html' : 'aluno.html';
+        setTimeout(() => window.location.href = target, 1200);
+    } catch (error) {
+        mostrarMsg(`❌ ${error.message}`, "var(--danger)");
+        resetButton(btn, originalText);
+    }
+}
+
+function resetButton(btn, text) {
+    btn.disabled = false;
+    btn.innerHTML = text;
+}
+
+function esqueciSenha() {
+    alert("🔑 Funcionalidade de recuperação de senha em desenvolvimento.\n\nPor favor, entre em contato com a secretaria do Colégio.");
+}
+
+function sair() {
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

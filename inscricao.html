@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrícula • Colégio Molowini</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+:root {
+    --cyan:    #00eaff;
+    --cyan-dim:#00b8cc;
+    --blue:    #4da6ff;
+    --navy:    #0a1a2f;
+    --navy2:   #0d2240;
+    --navy3:   #112a4a;
+    --glass:   rgba(255, 255, 255, 0.06);
+    --glass2:  rgba(255, 255, 255, 0.11);
+    --border:  rgba(0, 234, 255, 0.13);
+    --border2: rgba(0, 234, 255, 0.28);
+    --text:    #e8f4ff;
+    --muted:   #7a9bb5;
+    --danger:  #ff4d6d;
+    --success: #43e97b;
+    --radius:  14px;
+}
+
+*, *::before, *::after { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── HEADER ── */
+header {
+    height: 70px;
+    background: rgba(13, 34, 64, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0; width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    z-index: 1000;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: var(--cyan);
+}
+
+.logo img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--cyan);
+}
+
+.btn-sair {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn-sair:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0, 234, 255, 0.05);
+}
+
+/* ── CONTAINER CENTRAL ── */
+.container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 120px 20px 60px;
+}
+
+.matricula-box {
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px 30px;
+    width: 100%;
+    max-width: 650px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+.matricula-box h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.8rem;
+    color: #ffffff;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+/* ── PROGRESS INDICATOR ── */
+.steps-indicator {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+    position: relative;
+}
+
+.steps-indicator::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 0; transform: translateY(-50%);
+    width: 100%; height: 2px;
+    background: var(--border);
+    z-index: 1;
+}
+
+.progress-bar-fill {
+    position: absolute;
+    top: 50%; left: 0; transform: translateY(-50%);
+    height: 2px; background: var(--cyan);
+    width: 0%; z-index: 1;
+    transition: width 0.3s ease;
+}
+
+.step-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--navy3);
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.9rem;
+    color: var(--muted); z-index: 2;
+    position: relative; transition: all 0.3s;
+}
+
+.step-dot.active {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: var(--navy);
+    box-shadow: 0 0 12px rgba(0, 234, 255, 0.3);
+}
+
+.step-dot.completed {
+    border-color: var(--success);
+    color: var(--navy);
+    background: var(--success);
+}
+
+/* ── STEPS CONTENT ── */
+.form-step {
+    display: none;
+}
+
+.form-step.active {
+    display: block;
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+@media(max-width: 550px) {
+    .form-grid { grid-template-columns: 1fr; }
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.input-group label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.input-group input, .input-group select {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 0.92rem;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.input-group input:focus, .input-group select:focus {
+    border-color: var(--cyan);
+    background: var(--glass2);
+}
+
+.input-group select option {
+    background: var(--navy2);
+    color: var(--text);
+}
+
+/* ── ACTIONS BUTTONS ── */
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 35px;
+}
+
+.btn {
+    padding: 13px 26px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-prev {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.btn-prev:hover {
+    background: var(--glass2);
+    border-color: var(--muted);
+}
+
+.btn-next, .btn-submit {
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    color: #001830;
+    margin-left: auto;
+}
+
+.btn-next:hover, .btn-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 234, 255, 0.25);
+}
+
+.btn-submit:disabled {
+    opacity: 0.6; cursor: not-allowed;
+}
+
+/* ── SUCCESS CONTAINER ── */
+.success-container {
+    text-align: center;
+    padding: 20px 0;
+}
+
+.success-icon {
+    width: 70px; height: 70px;
+    background: rgba(67, 233, 123, 0.15);
+    border: 2px solid var(--success);
+    color: var(--success);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin: 0 auto 25px;
+}
+
+.success-container h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.6rem;
+    color: #ffffff;
+    margin-bottom: 12px;
+}
+
+.success-container p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.spinner {
+    width: 18px; height: 18px;
+    border: 2px solid #001830;
+    border-bottom-color: transparent;
+    border-radius: 50%;
+    display: inline-block;
+    animation: rot 0.6s linear infinite;
+}
+@keyframes rot { 100% { transform: rotate(360deg); } }
+
+/* ── FOOTER ── */
+.footer {
+    background: #050c16;
+    border-top: 1px solid var(--border);
+    padding: 40px 20px 20px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: auto;
+}
+
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+}
+
+.footer-box h3, .footer-logo {
+    color: var(--cyan);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    display: flex; align-items: center; gap: 8px;
+}
+.footer-logo img { width: 28px; height: 28px; border-radius: 50%; }
+
+.footer-link { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.footer-link:hover { color: var(--text); }
+
+.footer-note {
+    text-align: center; margin-top: 30px; padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.03); font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <img src="molowini1.png" alt="Logo">
+        Colégio Molowini
+    </div>
+    <button onclick="voltar()" class="btn-sair">← Sair</button>
+</header>
+
+<div class="container">
+    <div class="matricula-box" id="matriculaBox">
+        <h2>📝 Inscrição Online 2026</h2>
+
+        <div id="formContainer">
+            <!-- Barra de Progresso Superior -->
+            <div class="steps-indicator">
+                <div class="progress-bar-fill" id="progressFill"></div>
+                <div class="step-dot active" id="dot1">1</div>
+                <div class="step-dot" id="dot2">2</div>
+                <div class="step-dot" id="dot3">3</div>
+            </div>
+
+            <!-- PASSO 1: DADOS DO USER -->
+            <div class="form-step active" id="step1">
+                <h4 style="margin-bottom: 15px; color: var(--cyan); font-family: 'Space Grotesk';">Passo 1: Dados do Utilizador</h4>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Nome Completo *</label>
+                        <input type="text" id="nome" placeholder="Ex: Maria João dos Santos">
+                    </div>
+                    <div class="input-group">
+                        <label>Email de Acesso *</label>
+                        <input type="email" id="email" placeholder="exemplo@email.com">
+                    </div>
+                    <div class="input-group">
+                        <label>Definir Senha *</label>
+                        <input type="password" id="senha" placeholder="Crie uma senha forte">
+                    </div>
+                    <div class="input-group">
+                        <label>Confirmar Senha *</label>
+                        <input type="password" id="confSenha" placeholder="Repita a senha definida">
+                    </div>
+                </div>
+            </div>
+
+            <!-- PASSO 2: OUTROS DADOS -->
+            <div class="form-step" id="step2">
+                <h4 style="margin-bottom: 15px; color: var(--cyan); font-family: 'Space Grotesk';">Passo 2: Outros Dados e Contactos</h4>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Bilhete de Identidade (BI) *</label>
+                        <input type="text" id="bi" placeholder="Ex: 123456789LA">
+                    </div>
+                    <div class="input-group">
+                        <label>Data de Nascimento *</label>
+                        <input type="date" id="dataNasc">
+                    </div>
+                    <div class="input-group">
+                        <label>Telefone do Aluno *</label>
+                        <input type="tel" id="telefone" placeholder="9XXXXXXXX" maxlength="9">
+                    </div>
+                    <div class="input-group">
+                        <label>Nome do Encarregado *</label>
+                        <input type="text" id="encarregado" placeholder="Nome completo do responsável">
+                    </div>
+                    <div class="input-group" style="grid-column: span 2;">
+                        <label>Telefone do Encarregado *</label>
+                        <input type="tel" id="telEnc" placeholder="9XXXXXXXX" maxlength="9">
+                    </div>
+                </div>
+            </div>
+
+            <!-- PASSO 3: CURSO PRETENDIDO -->
+            <div class="form-step" id="step3">
+                <h4 style="margin-bottom: 15px; color: var(--cyan); font-family: 'Space Grotesk';">Passo 3: Escolha do Curso</h4>
+                <div class="form-grid">
+                    <div class="input-group" style="grid-column: 1 / -1;">
+                        <label>Selecione o Curso Pretendido *</label>
+                        <select id="curso">
+                            <option value="">Selecione um curso técnico...</option>
+                            <option value="Enfermagem">🩺 Enfermagem Geral</option>
+                            <option value="Farmácia">💊 Ciências Farmacêuticas</option>
+                            <option value="Análises Clínicas">🧪 Análises Clínicas</option>
+                            <option value="Saúde Oral">🦷 Saúde Oral</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTÕES DE NAVEGAÇÃO -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-prev" id="btnPrev" style="display: none;" onclick="mudarPasso(-1)">Anterior</button>
+                <button type="button" class="btn btn-next" id="btnNext" onclick="mudarPasso(1)">Seguinte</button>
+                <button type="button" class="btn btn-submit" id="btnSubmit" style="display: none;" onclick="criarConta()">Criar Conta</button>
+            </div>
+        </div>
+
+        <div id="resposta" style="display: none;"></div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-box">
+            <div class="footer-logo">
+                <img src="molowini1.png" alt="Logo">
+                Colégio Molowini
+            </div>
+            <p>Excelência em formação na área da saúde desde 2024.</p>
+        </div>
+        <div class="footer-box">
+            <h3>Links Rápidos</h3>
+            <p><a href="#" class="footer-link">Início</a></p>
+            <p><a href="#" class="footer-link">Cursos</a></p>
+            <p><a href="#" class="footer-link">Matrícula</a></p>
+        </div>
+        <div class="footer-box">
+            <h3>Contato</h3>
+            <p>📧 molowini@edu.ao</p>
+            <p>📞 +244 923 622 786</p>
+            <p>📍 Luanda, Angola</p>
+        </div>
+    </div>
+    <p class="footer-note">
+        © 2026 Colégio Molowini IS • Todos os direitos reservados
+    </p>
+</footer>
+
+<script>
+let passoAtual = 1;
+const totalPassos = 3;
+
+function voltar() {
+    window.location.href = "index.html";
+}
+
+function validarTelefone(tel) {
+    return /^\d{9}$/.test(tel);
+}
+
+function validarPasso(passo) {
+    if (passo === 1) {
+        const nome = document.getElementById("nome").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const senha = document.getElementById("senha").value;
+        const confSenha = document.getElementById("confSenha").value;
+
+        if (!nome || !email || !senha || !confSenha) {
+            alert("❌ Por favor, preencha todos os dados do utilizador.");
+            return false;
+        }
+        if (senha !== confSenha) {
+            alert("❌ As senhas digitadas não coincidem.");
+            return false;
+        }
+    }
+    if (passo === 2) {
+        const bi = document.getElementById("bi").value.trim();
+        const dataNasc = document.getElementById("dataNasc").value;
+        const telefone = document.getElementById("telefone").value.trim();
+        const encarregado = document.getElementById("encarregado").value.trim();
+        const telEnc = document.getElementById("telEnc").value.trim();
+
+        if (!bi || !dataNasc || !telefone || !encarregado || !telEnc) {
+            alert("❌ Por favor, preencha todos os campos obrigatórios deste passo.");
+            return false;
+        }
+        if (!validarTelefone(telefone) || !validarTelefone(telEnc)) {
+            alert("❌ Os números de telefone devem ter exatamente 9 dígitos.");
+            return false;
+        }
+    }
+    return true;
+}
+
+function mudarPasso(direcao) {
+    if (direcao === 1 && !validarPasso(passoAtual)) return;
+
+    passoAtual += direcao;
+
+    // Alternar as views de passos
+    document.querySelectorAll(".form-step").forEach((step, idx) => {
+        step.classList.toggle("active", idx === (passoAtual - 1));
+    });
+
+    // Controlar a barra de progresso horizontal
+    const percentual = ((passoAtual - 1) / (totalPassos - 1)) * 100;
+    document.getElementById("progressFill").style.width = percentual + "%";
+
+    // Mudar os estados visuais das bolinhas (dots)
+    for (let i = 1; i <= totalPassos; i++) {
+        const dot = document.getElementById(`dot${i}`);
+        if (i < passoAtual) {
+            dot.className = "step-dot completed";
+            dot.innerHTML = "✓";
+        } else if (i === passoAtual) {
+            dot.className = "step-dot active";
+            dot.innerHTML = i;
+        } else {
+            dot.className = "step-dot";
+            dot.innerHTML = i;
+        }
+    }
+
+    // Gerir visibilidade dos botões de controle
+    document.getElementById("btnPrev").style.display = passoAtual > 1 ? "block" : "none";
+    if (passoAtual === totalPassos) {
+        document.getElementById("btnNext").style.display = "none";
+        document.getElementById("btnSubmit").style.display = "block";
+    } else {
+        document.getElementById("btnNext").style.display = "block";
+        document.getElementById("btnSubmit").style.display = "none";
+    }
+}
+
+async function criarConta() {
+    const curso = document.getElementById("curso").value;
+    if (!curso) {
+        alert("❌ Escolha o curso pretendido para finalizar o seu registo.");
+        return;
+    }
+
+    const btn = document.getElementById("btnSubmit");
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner"></span> Criando Conta...`;
+
+    // Captura e agrupamento dos dados das etapas anteriores
+    const nome = document.getElementById("nome").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const bi = document.getElementById("bi").value.trim();
+    const dataNasc = document.getElementById("dataNasc").value;
+    const telefone = document.getElementById("telefone").value.trim();
+    const encarregado = document.getElementById("encarregado").value.trim();
+    const telEnc = document.getElementById("telEnc").value.trim();
+
+    await new Promise(r => setTimeout(r, 1600));
+
+    let novaConta = {
+        nome, email, bi, dataNasc, telefone, encarregado, telEnc, curso,
+        role: "aluno",
+        status: "Pendente",
+        dataCriacao: new Date().toLocaleString('pt-PT')
+    };
+
+    // Salvar localmente simulando banco de dados para consulta da área administrativa
+    let bd = JSON.parse(localStorage.getItem("inscricoes") || "[]");
+    bd.push(novaConta);
+    localStorage.setItem("inscricoes", JSON.stringify(bd));
+
+    // Ocultar formulário e exibir confirmação final de conta criada
+    document.getElementById("formContainer").style.display = "none";
+    const resposta = document.getElementById("resposta");
+    resposta.style.display = "block";
+
+    resposta.innerHTML = `
+        <div class="success-container">
+            <div class="success-icon">✓</div>
+            <h3>Sua Conta foi Criada!</h3>
+            <p>
+                Parabéns, <strong>${nome}</strong>! A sua conta de estudante para o curso de 
+                <span style="color: var(--cyan); font-weight: 600;">${curso}</span> foi registada com sucesso.<br><br>
+                Utilize o seu email <strong>${email}</strong> para fazer login no portal assim que a secretaria validar a inscrição.
+            </p>
+            <button onclick="window.location.href='login.html'" class="btn btn-submit" style="margin: 0 auto; display: inline-flex;">
+                Ir para o Login
+            </button>
+        </div>
+    `;
+}
+</script>
+
+</body>
+</html>

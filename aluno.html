@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Área do Aluno • Colégio Molowini</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+:root {
+    --cyan:    #00eaff;
+    --cyan-dim:#00b8cc;
+    --blue:    #4da6ff;
+    --navy:    #0a1a2f;
+    --navy2:   #0d2240;
+    --navy3:   #112a4a;
+    --glass:   rgba(255,255,255,0.06);
+    --glass2:  rgba(255,255,255,0.11);
+    --border:  rgba(0,234,255,0.13);
+    --border2: rgba(0,234,255,0.28);
+    --text:    #e8f4ff;
+    --muted:   #7a9bb5;
+    --danger:  #ff4d6d;
+    --success: #43e97b;
+    --warn:    #f7b731;
+    --radius:  14px;
+    --sidebar: 240px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+    transition: background 0.3s, color 0.3s;
+}
+
+body.light-theme {
+    --navy:    #f0f4f8;
+    --navy2:   #ffffff;
+    --navy3:   #e1e9f0;
+    --glass:   rgba(0,0,0,0.03);
+    --glass2:  rgba(0,0,0,0.06);
+    --border:  rgba(13,34,64,0.1);
+    --border2: rgba(0,184,204,0.3);
+    --text:    #1e293b;
+    --muted:   #64748b;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+    width: var(--sidebar);
+    min-height: 100vh;
+    background: var(--navy2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; z-index: 100;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 22px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.sidebar-brand img {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 2px solid var(--cyan);
+}
+
+.sidebar-brand span {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--cyan);
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: 16px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    text-decoration: none;
+}
+
+.nav-item:hover, .nav-item.active {
+    background: var(--glass2);
+    color: var(--text);
+}
+
+.nav-item.active {
+    background: rgba(0,234,255,0.12);
+    color: var(--cyan);
+    border-color: var(--border2);
+}
+
+.main {
+    margin-left: var(--sidebar);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.topbar {
+    height: 62px;
+    background: var(--navy2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    position: sticky;
+    top: 0; z-index: 90;
+}
+
+.topbar-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.content { flex: 1; padding: 28px; }
+
+.card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+.field {
+    width: 100%; padding: 12px 15px;
+    background: var(--glass2);
+    border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-size: 0.9rem; outline: none; margin-bottom: 12px; display: block;
+}
+
+.btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 20px; border-radius: 10px; font-size: 0.88rem;
+    font-weight: 600; cursor: pointer; border: none; transition: 0.2s;
+}
+
+.btn-primary { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #001830; }
+.btn-wide { width: 100%; justify-content: center; }
+
+.avatar-large {
+    width: 100px; height: 100px; border-radius: 50%;
+    border: 3px solid var(--cyan); display: block; margin: 0 auto 20px; cursor: pointer;
+}
+
+/* Chat Flutuante */
+.chat-btn {
+    position: fixed; bottom: 25px; right: 25px;
+    width: 52px; height: 52px; background: linear-gradient(135deg, var(--cyan), var(--blue));
+    color: #001830; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 1.4rem; cursor: pointer; box-shadow: 0 4px 15px rgba(0,234,255,0.3); z-index: 999;
+}
+
+footer {
+    background: var(--navy2); border-top: 1px solid var(--border);
+    padding: 20px 28px; display: flex; justify-content: space-between;
+    font-size: 0.78rem; color: var(--muted);
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <img src="molowini1.png" alt="Logo">
+        <span>Colégio Molowini</span>
+    </div>
+    <nav class="sidebar-nav">
+        <a onclick="mostrar('noticias')" id="nav-noticias" class="nav-item active">📢 Notícias</a>
+        <a onclick="mostrar('pagamentos')" class="nav-item">💳 Pagamentos</a>
+        <a onclick="mostrar('confirmacao')" class="nav-item">✔ Confirmação</a>
+        <a onclick="mostrar('perfil')" id="nav-perfil" class="nav-item">👤 Editar Perfil</a>
+        <a onclick="toggleTheme()" class="nav-item"><span id="themeIcon">🌙</span> <span id="themeText">Modo Escuro</span></a>
+        <a onclick="terminarSessao()" class="nav-item" style="color: var(--danger)">⭍ Sair</a>
+    </nav>
+</aside>
+
+<div class="main">
+    <div class="topbar">
+        <span class="topbar-title" id="topbarTitle">Notícias e Avisos</span>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <img id="fotoHeader" src="" alt="Foto" style="width:34px; height:34px; border-radius:50%; border:2px solid var(--cyan);">
+            <strong id="nomeHeader" style="font-size:0.85rem;"></strong>
+        </div>
+    </div>
+
+    <div class="content" id="conteudo"></div>
+
+    <footer>
+        <span>© 2026 Colégio Molowini • Luanda, Angola</span>
+        <span>📧 molowini@edu.ao</span>
+    </footer>
+</div>
+
+<div class="chat-btn" onclick="abrirChat()" title="Fale com a Secretaria">💬</div>
+
+<script>
+let user = JSON.parse(localStorage.getItem("aluno_logado"));
+let currentTheme = localStorage.getItem("theme") || "dark";
+
+if(currentTheme === "light") document.body.classList.add("light-theme");
+
+if(!user){
+    window.location.href = "login.html";
+} else {
+    document.getElementById("fotoHeader").src = user.foto || "https://via.placeholder.com/150";
+    document.getElementById("nomeHeader").innerText = user.nome || "Aluno";
+}
+
+function terminarSessao(){
+    if(confirm("Deseja realmente terminar a sessão?")){
+        localStorage.removeItem("aluno_logado");
+        window.location.href = "login.html";
+    }
+}
+
+function toggleTheme(){
+    if(document.body.classList.contains("light-theme")){
+        document.body.classList.remove("light-theme");
+        localStorage.setItem("theme", "dark");
+        document.getElementById("themeIcon").textContent = "🌙";
+        document.getElementById("themeText").textContent = "Modo Escuro";
+    } else {
+        document.body.classList.add("light-theme");
+        localStorage.setItem("theme", "light");
+        document.getElementById("themeIcon").textContent = "☀️";
+        document.getElementById("themeText").textContent = "Modo Claro";
+    }
+}
+
+function mostrar(secao){
+    document.querySelectorAll('.nav-item').forEach(a => a.classList.remove('active'));
+    const c = document.getElementById("conteudo");
+    
+    if(secao === "noticias"){
+        document.getElementById("nav-noticias").classList.add('active');
+        document.getElementById('topbarTitle').textContent = "📢 Notícias e Avisos";
+        let noticias = JSON.parse(localStorage.getItem("noticias") || "[]");
+        let html = "";
+        if(noticias.length === 0){
+            html += `<div class="card"><p>Nenhuma notícia disponível no momento.</p></div>`;
+        } else {
+            noticias.reverse().forEach(n => {
+                html += `<div class="card"><h3>${n.titulo}</h3><p style="margin: 10px 0; color:var(--muted);">${n.texto}</p><small style="color:var(--cyan);">${n.data}</small></div>`;
+            });
+        }
+        c.innerHTML = html;
+    }
+    if(secao === "pagamentos") window.location.href = "pagamento.html";
+    if(secao === "confirmacao") window.location.href = "confirmacao.html";
+    if(secao === "perfil"){
+        document.getElementById("nav-perfil").classList.add('active');
+        document.getElementById('topbarTitle').textContent = "👤 Meu Perfil";
+        c.innerHTML = `
+        <div class="card" style="max-width: 500px; margin: 0 auto;">
+            <img src="${user.foto || 'https://via.placeholder.com/150'}" class="avatar-large" onclick="document.getElementById('fileInput').click()">
+            <input type="file" id="fileInput" style="display:none;" onchange="carregarFoto(event)">
+            <input type="text" id="nome" value="${user.nome}" class="field">
+            <input type="password" id="senha" placeholder="Nova senha" class="field">
+            <button onclick="salvarPerfil()" class="btn btn-primary btn-wide">Salvar Alterações</button>
+        </div>`;
+    }
+}
+
+function salvarPerfil(){
+    const novoNome = document.getElementById("nome").value.trim();
+    const novaSenha = document.getElementById("senha").value.trim();
+    if(novoNome) user.nome = novoNome;
+    if(novaSenha) user.senha = novaSenha;
+
+    let contas = JSON.parse(localStorage.getItem("contas_alunos") || "[]");
+    const index = contas.findIndex(a => a.nome === user.nome);
+    if(index !== -1){
+        contas[index] = user;
+        localStorage.setItem("contas_alunos", JSON.stringify(contas));
+        localStorage.setItem("aluno_logado", JSON.stringify(user));
+    }
+    alert("✅ Perfil atualizado!");
+    mostrar('perfil');
+}
+
+function carregarFoto(e){
+    const reader = new FileReader();
+    reader.onload = function(ev){
+        user.foto = ev.target.result;
+        document.getElementById("fotoHeader").src = user.foto;
+        let contas = JSON.parse(localStorage.getItem("contas_alunos") || "[]");
+        const index = contas.findIndex(a => a.nome === user.nome);
+        if(index !== -1) contas[index].foto = user.foto;
+        localStorage.setItem("contas_alunos", JSON.stringify(contas));
+        localStorage.setItem("aluno_logado", JSON.stringify(user));
+        mostrar('perfil');
+    };
+    reader.readAsDataURL(e.target.files[0]);
+}
+
+function abrirChat(){ window.location.href = "chat.html"; }
+mostrar('noticias');
+</script>
+</body>
+</html>

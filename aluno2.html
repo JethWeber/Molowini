@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Área do Aluno • Colégio Molowini</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+:root {
+    --cyan:    #00eaff;
+    --blue:    #4da6ff;
+    --navy:    #0a1a2f;
+    --navy2:   #0d2240;
+    --glass:   rgba(255,255,255,0.06);
+    --glass2:  rgba(255,255,255,0.11);
+    --border:  rgba(0,234,255,0.13);
+    --text:    #e8f4ff;
+    --muted:   #7a9bb5;
+    --radius:  14px;
+    --sidebar: 240px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body { font-family: 'Inter', sans-serif; background: var(--navy); color: var(--text); display: flex; }
+
+.sidebar {
+    width: var(--sidebar); min-height: 100vh; background: var(--navy2);
+    border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed;
+}
+.sidebar-brand { padding: 22px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; font-family:'Space Grotesk'; font-weight:700; color:var(--cyan); }
+.sidebar-brand img { width: 34px; height: 34px; border-radius: 50%; }
+
+.sidebar-nav { padding: 15px 10px; display: flex; flex-direction: column; gap: 4px; }
+.nav-item { padding: 11px 14px; border-radius: 10px; color: var(--muted); font-size: 0.88rem; cursor: pointer; text-decoration: none; display: block; }
+.nav-item.active, .nav-item:hover { background: var(--glass2); color: var(--text); }
+.nav-item.active { color: var(--cyan); border: 1px solid var(--border); }
+
+.main { margin-left: var(--sidebar); flex:1; min-height: 100vh; display: flex; flex-direction: column; }
+.topbar { height: 62px; background: rgba(10,26,47,0.9); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 28px; font-family: 'Space Grotesk'; font-size: 1.05rem; font-weight: 700; }
+
+.content { padding: 28px; flex: 1; }
+.card { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 18px; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 20px; }
+.stat-card { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 20px; border-top: 3px solid var(--cyan); }
+.stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
+.stat-value { font-family: 'Space Grotesk'; font-size: 1.6rem; font-weight: 700; }
+
+.chat-btn { position: fixed; bottom: 25px; right: 25px; width: 50px; height: 50px; background: linear-gradient(135deg, var(--cyan), var(--blue)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand"><img src="molowini1.png"> Molowini</div>
+    <nav class="sidebar-nav">
+        <a onclick="mostrar('dashboard')" class="nav-item active">📊 Início</a>
+        <a onclick="mostrar('noticias')" class="nav-item">📢 Notícias</a>
+        <a onclick="mostrar('pagamentos')" class="nav-item">💳 Pagamentos</a>
+        <a onclick="mostrar('confirmacao')" class="nav-item">✔ Confirmação</a>
+    </nav>
+</aside>
+
+<div class="main">
+    <div class="topbar" id="topbarTitle">Painel Geral do Aluno</div>
+    <div class="content" id="conteudo"></div>
+</div>
+
+<div class="chat-btn" onclick="abrirChat()">💬</div>
+
+<script>
+let aluno = JSON.parse(localStorage.getItem("aluno_logado")) || { nome: "Aluno" };
+
+function mostrar(secao){
+    const c = document.getElementById("conteudo");
+    document.querySelectorAll('.nav-item').forEach(a => a.classList.remove('active'));
+    if(event) event.currentTarget.classList.add('active');
+
+    if(secao === "dashboard"){
+        c.innerHTML = `
+        <div class="card">
+            <h2 style="font-family:'Space Grotesk'">Olá, <span style="color:var(--cyan)">${aluno.nome}</span>!</h2>
+            <p style="color:var(--muted)">Acompanhe o estado acadêmico da sua conta.</p>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Propina</div>
+                <div class="stat-value" style="color:var(--success)">Regularizada</div>
+            </div>
+            <div class="stat-card" style="border-top-color: var(--blue)">
+                <div class="stat-label">Próxima Aula</div>
+                <div class="stat-value">Hoje às 14:00h</div>
+            </div>
+        </div>`;
+    } else {
+        c.innerHTML = `<div class="card"><h2>${secao.toUpperCase()}</h2><p style="color:var(--muted)">Área em desenvolvimento para sincronia.</p></div>`;
+    }
+}
+function abrirChat() { window.location.href = "chat.html"; }
+window.onload = () => mostrar('dashboard');
+</script>
+</body>
+</html>

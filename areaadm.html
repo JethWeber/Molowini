@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administração • Colégio Molowini</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+:root {
+    --cyan:    #00eaff;
+    --cyan-dim:#00b8cc;
+    --blue:    #4da6ff;
+    --navy:    #0a1a2f;
+    --navy2:   #0d2240;
+    --navy3:   #112a4a;
+    --glass:   rgba(255,255,255,0.06);
+    --glass2:  rgba(255,255,255,0.11);
+    --border:  rgba(0,234,255,0.13);
+    --border2: rgba(0,234,255,0.28);
+    --text:    #e8f4ff;
+    --muted:   #7a9bb5;
+    --danger:  #ff4d6d;
+    --success: #43e97b;
+    --warn:    #f7b731;
+    --radius:  14px;
+    --sidebar: 240px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+    width: var(--sidebar);
+    min-height: 100vh;
+    background: var(--navy2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 100;
+    transition: transform 0.3s;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 22px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.sidebar-brand img {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 2px solid var(--cyan);
+}
+
+.sidebar-brand span {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--cyan);
+    line-height: 1.2;
+}
+
+.sidebar-brand small {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 400;
+    font-family: 'Inter', sans-serif;
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: 16px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    text-decoration: none;
+}
+
+.nav-item:hover {
+    background: var(--glass2);
+    color: var(--text);
+}
+
+.nav-item.active {
+    background: rgba(0,234,255,0.12);
+    color: var(--cyan);
+    border-color: var(--border2);
+}
+
+.nav-item .icon {
+    font-size: 1.1rem;
+    width: 22px;
+    text-align: center;
+}
+
+.nav-label { margin-top: 18px; padding: 0 14px 6px; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+.sidebar-footer {
+    padding: 14px 10px;
+    border-top: 1px solid var(--border);
+}
+
+.user-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    position: relative;
+}
+
+.user-card:hover { background: var(--glass2); }
+
+.user-card img {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--cyan);
+    object-fit: cover;
+}
+
+.user-card-info strong { display: block; font-size: 0.82rem; color: var(--text); }
+.user-card-info small { font-size: 0.72rem; color: var(--cyan); }
+
+.user-dropdown {
+    position: absolute;
+    bottom: 100%;
+    left: 10px; right: 10px;
+    background: var(--navy2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 6px 0;
+    display: none;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.5);
+    z-index: 200;
+}
+
+.user-dropdown.show { display: block; }
+
+.user-dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: 0.2s;
+    text-decoration: none;
+}
+
+.user-dropdown a:hover { background: var(--glass2); }
+.user-dropdown a.danger { color: var(--danger); }
+
+/* ── MAIN ── */
+.main {
+    margin-left: var(--sidebar);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+    height: 62px;
+    background: rgba(10,26,47,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+}
+
+.topbar-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+.icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--glass);
+    color: var(--muted);
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: 0.2s;
+}
+
+.icon-btn:hover { background: var(--glass2); color: var(--text); }
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0 5px;
+}
+
+.badge-cyan { background: rgba(0,234,255,0.15); color: var(--cyan); }
+.badge-warn { background: rgba(247,183,49,0.15); color: var(--warn); }
+.badge-success { background: rgba(67,233,123,0.15); color: var(--success); }
+.badge-danger { background: rgba(255,77,109,0.15); color: var(--danger); }
+
+/* ── CONTENT ── */
+.content {
+    flex: 1;
+    padding: 28px;
+}
+
+.pagina { display: none; }
+.pagina.active { display: block; }
+
+/* ── PAGE HEADER ── */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 26px;
+}
+
+.page-header h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+/* ── STAT CARDS ── */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: 0.25s;
+}
+
+.stat-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-2px);
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+}
+
+.stat-card.c1::before { background: linear-gradient(90deg, var(--cyan), var(--blue)); }
+.stat-card.c2::before { background: linear-gradient(90deg, var(--warn), #ff6b35); }
+.stat-card.c3::before { background: linear-gradient(90deg, var(--success), #00c9a7); }
+.stat-card.c4::before { background: linear-gradient(90deg, #a855f7, var(--blue)); }
+
+.stat-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 2.2rem; font-weight: 700; line-height: 1; }
+.stat-sub { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+
+.stat-icon {
+    position: absolute;
+    right: 18px; top: 18px;
+    font-size: 1.8rem;
+    opacity: 0.18;
+}
+
+/* ── GLASS CARD ── */
+.card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+/* ── TABLE ── */
+.table-wrap {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+}
+
+.data-table thead th {
+    padding: 13px 16px;
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    background: rgba(0,0,0,0.2);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+}
+
+.data-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: 0.15s;
+}
+
+.data-table tbody tr:last-child { border-bottom: none; }
+.data-table tbody tr:hover { background: var(--glass2); }
+.data-table tbody td { padding: 12px 16px; color: var(--text); }
+
+/* ── INPUTS ── */
+.field {
+    width: 100%;
+    padding: 12px 15px;
+    background: var(--glass2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: 0.2s;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.field:focus {
+    border-color: var(--cyan-dim);
+    background: rgba(0,234,255,0.06);
+    box-shadow: 0 0 0 3px rgba(0,234,255,0.1);
+}
+
+textarea.field { min-height: 120px; resize: vertical; }
+
+.user-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-cell .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #001830;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.form-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* ── BUTTONS ── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: 0.2s;
+    font-family: 'Inter', sans-serif;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    color: #001830;
+}
+
+.btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+.btn-ghost {
+    background: var(--glass2);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.btn-ghost:hover { border-color: var(--border2); }
+
+.btn-danger { background: rgba(255,77,109,0.15); border: 1px solid rgba(255,77,109,0.3); color: var(--danger); }
+.btn-danger:hover { background: rgba(255,77,109,0.25); }
+
+.btn-sm { padding: 7px 13px; font-size: 0.8rem; border-radius: 8px; }
+.btn-full { width: 100%; justify-content: center; }
+
+.card-narrow { max-width: 480px; }
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.topbar-date {
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+
+.dropdown-arrow {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.section-heading {
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.quick-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.compact-select {
+    max-width: 380px;
+}
+
+/* ── CHAT ── */
+.chat-wrap {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 260px);
+    overflow: hidden;
+}
+
+.chat-msgs {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chat-msgs::-webkit-scrollbar { width: 4px; }
+.chat-msgs::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+.msg-bubble {
+    max-width: 72%;
+    padding: 11px 15px;
+    border-radius: 16px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.msg-me {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    color: #001830;
+    border-bottom-right-radius: 4px;
+}
+
+.msg-other {
+    align-self: flex-start;
+    background: var(--glass2);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+}
+
+.chat-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: rgba(0,0,0,0.25);
+    border-top: 1px solid var(--border);
+}
+
+.chat-bar input {
+    flex: 1;
+    padding: 11px 16px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    background: var(--glass2);
+    color: var(--text);
+    font-size: 0.88rem;
+    outline: none;
+    transition: 0.2s;
+    font-family: 'Inter', sans-serif;
+}
+
+.chat-bar input:focus { border-color: var(--cyan-dim); }
+
+.send-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    color: #001830;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: 0.2s;
+    display: flex; align-items: center; justify-content: center;
+}
+
+.send-btn:hover { transform: scale(1.08); }
+
+/* ── SELECT ── */
+select.field option { background: var(--navy2); }
+
+/* ── NOTÍCIA CARD ── */
+.noticia-item {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    transition: 0.2s;
+}
+
+.noticia-item:hover { border-color: var(--border2); }
+.noticia-item h4 { font-size: 0.95rem; margin-bottom: 4px; }
+.noticia-item p { font-size: 0.82rem; color: var(--muted); }
+.noticia-item time { font-size: 0.72rem; color: var(--muted); margin-top: 6px; display: block; }
+
+/* ── AVATAR ── */
+.avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.8rem; color: #001830;
+    flex-shrink: 0;
+}
+
+/* ── EMPTY STATE ── */
+.empty {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--muted);
+}
+
+.empty .icon { font-size: 2.5rem; margin-bottom: 12px; }
+.empty p { font-size: 0.9rem; }
+
+/* ── FOOTER ── */
+footer {
+    background: rgba(5,12,22,0.8);
+    border-top: 1px solid var(--border);
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+
+/* ── MOBILE TOGGLE ── */
+.menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .menu-toggle { display: flex; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .content { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <img src="molowini1.png" alt="Logo">
+        <span>Molowini<small>Administração</small></span>
+    </div>
+
+    <nav class="sidebar-nav">
+        <span class="nav-label">Principal</span>
+        <a class="nav-item active" onclick="abrirPagina('dashboard', this)">
+            <span class="icon">📊</span> Dashboard
+        </a>
+        <a class="nav-item" onclick="abrirPagina('alunos', this)">
+            <span class="icon">👥</span> Alunos
+        </a>
+        <a class="nav-item" onclick="abrirPagina('inscricoes', this)">
+            <span class="icon">📋</span> Inscrições
+        </a>
+
+        <span class="nav-label">Comunicação</span>
+        <a class="nav-item" onclick="abrirPagina('chat', this)">
+            <span class="icon">💬</span> Chat Alunos
+        </a>
+        <a class="nav-item" onclick="abrirPagina('secretario', this)">
+            <span class="icon">📨</span> Secretário
+        </a>
+
+        <span class="nav-label">Conteúdo</span>
+        <a class="nav-item" onclick="abrirPagina('noticias', this)">
+            <span class="icon">📰</span> Notícias
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-card" onclick="toggleUserMenu()">
+            <img src="https://via.placeholder.com/40" alt="Admin" id="adminFoto">
+            <div class="user-card-info">
+                <strong id="adminNomeHeader">Administrador</strong>
+                <small>Master</small>
+            </div>
+            <span class="dropdown-arrow">⌄</span>
+        </div>
+        <div class="user-dropdown" id="userDropdown">
+            <a onclick="abrirPagina('perfilAdmin', null)">👤 Editar Perfil</a>
+            <a class="danger" onclick="terminarSessao()">⭍ Terminar Sessão</a>
+        </div>
+    </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+            <span class="topbar-title" id="topbarTitle">Dashboard</span>
+        </div>
+        <div class="topbar-actions">
+            <span id="topbarDate" class="topbar-date"></span>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="pagina active">
+            <div class="page-header">
+                <h2>Visão Geral</h2>
+                <button class="btn btn-ghost btn-sm" onclick="atualizarDashboard()">↻ Actualizar</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card c1">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-label">Total de Alunos</div>
+                    <div class="stat-value" id="totalAlunos">0</div>
+                    <div class="stat-sub">Contas registadas</div>
+                </div>
+                <div class="stat-card c2">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-label">Inscrições</div>
+                    <div class="stat-value" id="totalInscricoes">0</div>
+                    <div class="stat-sub">Pendentes de revisão</div>
+                </div>
+                <div class="stat-card c3">
+                    <div class="stat-icon">📰</div>
+                    <div class="stat-label">Notícias</div>
+                    <div class="stat-value" id="totalNoticias">0</div>
+                    <div class="stat-sub">Publicadas</div>
+                </div>
+                <div class="stat-card c4">
+                    <div class="stat-icon">💬</div>
+                    <div class="stat-label">Mensagens</div>
+                    <div class="stat-value" id="totalMensagens">0</div>
+                    <div class="stat-sub">No chat</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="section-heading">Acesso Rápido</h3>
+                <div class="quick-actions">
+                    <button class="btn btn-ghost" onclick="abrirPagina('noticias', null)">📰 Nova Notícia</button>
+                    <button class="btn btn-ghost" onclick="abrirPagina('alunos', null)">👥 Ver Alunos</button>
+                    <button class="btn btn-ghost" onclick="abrirPagina('inscricoes', null)">📋 Ver Inscrições</button>
+                    <button class="btn btn-ghost" onclick="abrirPagina('chat', null)">💬 Abrir Chat</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ALUNOS -->
+        <div id="alunos" class="pagina">
+            <div class="page-header">
+                <h2>Gestão de Alunos</h2>
+                <button class="btn btn-primary btn-sm" onclick="abrirFormularioAluno()">+ Novo Aluno</button>
+            </div>
+
+            <div class="card hidden" id="alunoFormCard">
+                <div class="page-header form-header">
+                    <h3 id="alunoFormTitle">Adicionar novo aluno</h3>
+                    <button class="btn btn-ghost btn-sm" onclick="fecharFormularioAluno()">Cancelar</button>
+                </div>
+                <div class="form-grid">
+                    <input type="text" class="field" id="alunoNome" placeholder="Nome completo">
+                    <input type="text" class="field" id="alunoUsername" placeholder="Nome de usuário">
+                    <select class="field" id="alunoRole">
+                        <option value="aluno">Aluno</option>
+                        <option value="secretaria">Secretaria</option>
+                        <option value="admin">Administrador</option>
+                    </select>
+                    <input type="password" class="field" id="alunoSenha" placeholder="Senha">
+                </div>
+                <button class="btn btn-primary btn-full" onclick="salvarAluno()">Guardar Aluno</button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Aluno</th>
+                            <th>Utilizador</th>
+                            <th>Papel</th>
+                            <th>Registado em</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaAlunos">
+                        <tr><td colspan="5"><div class="empty"><div class="icon">👥</div><p>A carregar...</p></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- INSCRIÇÕES -->
+        <div id="inscricoes" class="pagina">
+            <div class="page-header">
+                <h2>Inscrições Recebidas</h2>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Curso</th>
+                            <th>Data</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaInscricoes">
+                        <tr><td colspan="4"><div class="empty"><div class="icon">📋</div><p>Nenhuma inscrição ainda.</p></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CHAT ALUNOS -->
+        <div id="chat" class="pagina">
+            <div class="page-header"><h2>Chat com Alunos</h2></div>
+            <select class="field compact-select" id="alunoSelect" onchange="carregarChat()">
+                <option value="">Selecione um aluno...</option>
+            </select>
+            <div class="chat-wrap">
+                <div class="chat-msgs" id="chatMsgs">
+                    <div class="empty"><div class="icon">💬</div><p>Selecione um aluno para conversar.</p></div>
+                </div>
+                <div class="chat-bar">
+                    <input id="chatInput" placeholder="Digite uma mensagem..." onkeypress="if(event.key==='Enter') enviarMsg()">
+                    <button class="send-btn" onclick="enviarMsg()">➤</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECRETÁRIO -->
+        <div id="secretario" class="pagina">
+            <div class="page-header"><h2>Comunicação com Secretário</h2></div>
+            <div class="chat-wrap">
+                <div class="chat-msgs" id="secMsgs">
+                    <div class="empty"><div class="icon">📨</div><p>Sem mensagens ainda.</p></div>
+                </div>
+                <div class="chat-bar">
+                    <input id="secInput" placeholder="Mensagem para o Secretário..." onkeypress="if(event.key==='Enter') enviarSec()">
+                    <button class="send-btn" onclick="enviarSec()">➤</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOTÍCIAS -->
+        <div id="noticias" class="pagina">
+            <div class="page-header"><h2>Publicar Notícia</h2></div>
+            <div class="card">
+                <input type="text" class="field" id="noticiaTitulo" placeholder="Título da notícia">
+                <textarea class="field" id="noticiaInput" placeholder="Conteúdo da notícia..."></textarea>
+                <button class="btn btn-primary btn-full" onclick="publicar()">Publicar Notícia</button>
+            </div>
+
+            <h3 class="section-heading">Publicadas</h3>
+            <div id="listaNoticias"></div>
+        </div>
+
+        <!-- PERFIL ADMIN -->
+        <div id="perfilAdmin" class="pagina">
+            <div class="page-header"><h2>Editar Perfil</h2></div>
+            <div class="card card-narrow">
+                <input type="text" class="field" id="adminNomeInput" placeholder="Nome do Administrador">
+                <input type="password" class="field" id="adminSenha" placeholder="Nova senha">
+                <button class="btn btn-primary btn-full" onclick="salvarPerfilAdmin()">Guardar Alterações</button>
+            </div>
+        </div>
+
+    </div><!-- /content -->
+
+    <footer>
+        <span>© 2026 Colégio Molowini • Luanda, Angola</span>
+        <span>📞 +244 923 622 786</span>
+    </footer>
+</div>
+
+<script>
+// ── NAVEGAÇÃO ──
+const titles = {
+    dashboard: 'Dashboard',
+    alunos: 'Gestão de Alunos',
+    inscricoes: 'Inscrições',
+    chat: 'Chat com Alunos',
+    secretario: 'Secretário',
+    noticias: 'Notícias',
+    perfilAdmin: 'Editar Perfil'
+};
+
+function abrirPagina(id, el) {
+    document.querySelectorAll('.pagina').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(a => a.classList.remove('active'));
+    if (el) el.classList.add('active');
+    document.getElementById('topbarTitle').textContent = titles[id] || id;
+    document.getElementById('userDropdown').classList.remove('show');
+
+    if (id === 'dashboard') atualizarDashboard();
+    if (id === 'alunos') carregarAlunos();
+    if (id === 'inscricoes') carregarInscricoes();
+    if (id === 'noticias') carregarNoticias();
+}
+
+// ── SIDEBAR MOBILE ──
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ── USER MENU ──
+function toggleUserMenu() {
+    document.getElementById('userDropdown').classList.toggle('show');
+}
+
+document.addEventListener('click', e => {
+    if (!e.target.closest('.sidebar-footer')) {
+        document.getElementById('userDropdown').classList.remove('show');
+    }
+});
+
+// ── DATA ──
+document.getElementById('topbarDate').textContent = new Date().toLocaleDateString('pt-PT', {
+    weekday: 'long', day: 'numeric', month: 'long'
+});
+
+let usersData = [];
+let editingUserId = null;
+
+async function fetchApi(url, options = {}) {
+    const opts = {
+        credentials: 'same-origin',
+        headers: {
+            'Accept': 'application/json'
+        },
+        ...options
+    };
+    if (opts.body && typeof opts.body === 'object') {
+        opts.headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(opts.body);
+    }
+
+    const response = await fetch(url, opts);
+    const body = await response.json();
+    if (!response.ok) {
+        throw new Error(body.error || 'Erro de API');
+    }
+    return body;
+}
+
+async function verifyAdminSession() {
+    try {
+        const result = await fetchApi('api/session.php');
+        const user = result.user;
+        document.getElementById('adminNomeHeader').textContent = user.nome || 'Administrador';
+        if (user.role !== 'admin') {
+            window.location.href = 'login.html';
+        }
+    } catch (err) {
+        window.location.href = 'login.html';
+    }
+}
+
+async function atualizarDashboard() {
+    await carregarAlunos();
+    let inscricoes = JSON.parse(localStorage.getItem('inscricoes') || '[]');
+    let noticias = JSON.parse(localStorage.getItem('noticias') || '[]');
+    let chats = JSON.parse(localStorage.getItem('chats_admin') || '{}');
+    let totalMsgs = Object.values(chats).reduce((a, arr) => a + arr.length, 0);
+
+    document.getElementById('totalAlunos').textContent = usersData.length;
+    document.getElementById('totalInscricoes').textContent = inscricoes.length;
+    document.getElementById('totalNoticias').textContent = noticias.length;
+    document.getElementById('totalMensagens').textContent = totalMsgs;
+}
+
+// ── ALUNOS ──
+async function carregarAlunos() {
+    const tbody = document.getElementById('listaAlunos');
+    try {
+        const data = await fetchApi('api/users.php');
+        usersData = data.users || [];
+        if (!usersData.length) {
+            tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="icon">👥</div><p>Nenhum utilizador registado.</p></div></td></tr>`;
+            popularAlunoSelect(usersData);
+            return;
+        }
+
+        tbody.innerHTML = usersData.map((a, i) => `
+            <tr>
+                <td><div class="user-cell"><div class="avatar">${(a.nome||'?')[0].toUpperCase()}</div><span>${a.nome || '—'}</span></div></td>
+                <td>${a.username || a.nome || '—'}</td>
+                <td><span class="badge ${badgeClass(a.role)}">${a.role || 'aluno'}</span></td>
+                <td>${a.created_at ? new Date(a.created_at).toLocaleDateString('pt-PT') : '—'}</td>
+                <td>
+                    <button class="btn btn-ghost btn-sm" onclick="editarAluno(${i})">Editar</button>
+                    <button class="btn btn-danger btn-sm" onclick="removerAluno(${i})">Remover</button>
+                </td>
+            </tr>
+        `).join('');
+        popularAlunoSelect(usersData);
+    } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="icon">⚠️</div><p>Erro ao carregar utilizadores.</p></div></td></tr>`;
+        console.error(error);
+    }
+}
+
+function abrirFormularioAluno() {
+    editingUserId = null;
+    document.getElementById('alunoFormTitle').textContent = 'Adicionar novo utilizador';
+    document.getElementById('alunoNome').value = '';
+    document.getElementById('alunoUsername').value = '';
+    document.getElementById('alunoRole').value = 'aluno';
+    document.getElementById('alunoSenha').value = '';
+    document.getElementById('alunoFormCard').classList.remove('hidden');
+}
+
+function fecharFormularioAluno() {
+    document.getElementById('alunoFormCard').classList.add('hidden');
+}
+
+function editarAluno(index) {
+    const aluno = usersData[index];
+    if (!aluno) return;
+    editingUserId = aluno.id;
+    document.getElementById('alunoFormTitle').textContent = 'Editar utilizador';
+    document.getElementById('alunoNome').value = aluno.nome || '';
+    document.getElementById('alunoUsername').value = aluno.username || '';
+    document.getElementById('alunoRole').value = aluno.role || 'aluno';
+    document.getElementById('alunoSenha').value = '';
+    document.getElementById('alunoFormCard').classList.remove('hidden');
+}
+
+function badgeClass(role) {
+    if (role === 'admin') return 'badge-success';
+    if (role === 'secretaria') return 'badge-warn';
+    return 'badge-cyan';
+}
+
+function popularAlunoSelect(alunos) {
+    const select = document.getElementById('alunoSelect');
+    if (!select) return;
+    select.innerHTML = '<option value="">Selecione um aluno...</option>' + (alunos || []).map(a => `<option value="${a.username || a.nome}">${a.nome || a.username}</option>`).join('');
+}
+
+async function salvarAluno() {
+    const nome = document.getElementById('alunoNome').value.trim();
+    const username = document.getElementById('alunoUsername').value.trim();
+    const role = document.getElementById('alunoRole').value;
+    const senha = document.getElementById('alunoSenha').value.trim();
+    if (!nome || !username) {
+        alert('Preencha nome e utilizador.');
+        return;
+    }
+
+    const payload = { nome, username, role };
+    if (senha) payload.password = senha;
+
+    try {
+        if (editingUserId !== null) {
+            payload.id = editingUserId;
+            await fetchApi('api/users.php', { method: 'PUT', body: payload });
+        } else {
+            payload.password = senha || '123456';
+            await fetchApi('api/users.php', { method: 'POST', body: payload });
+        }
+        await carregarAlunos();
+        atualizarDashboard();
+        fecharFormularioAluno();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function removerAluno(index) {
+    const aluno = usersData[index];
+    if (!aluno) return;
+    if (!confirm(`Remover o utilizador ${aluno.nome || aluno.username}?`)) return;
+    try {
+        await fetchApi('api/users.php', { method: 'DELETE', body: { id: aluno.id } });
+        await carregarAlunos();
+        atualizarDashboard();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+(async function initAdminArea() {
+    await verifyAdminSession();
+    await atualizarDashboard();
+})();
+
+// ── INSCRIÇÕES ──
+function carregarInscricoes() {
+    let lista = JSON.parse(localStorage.getItem('inscricoes') || '[]');
+    const tbody = document.getElementById('listaInscricoes');
+    if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="4"><div class="empty"><div class="icon">📋</div><p>Nenhuma inscrição ainda.</p></div></td></tr>`;
+        return;
+    }
+    tbody.innerHTML = lista.map(i => `
+        <tr>
+            <td>${i.nome || '—'}</td>
+            <td>${i.curso || '—'}</td>
+            <td>${i.data || '—'}</td>
+            <td><span class="badge badge-warn">${i.status || 'Pendente'}</span></td>
+        </tr>
+    `).join('');
+}
+
+// ── NOTÍCIAS ──
+function publicar() {
+    const titulo = document.getElementById('noticiaTitulo').value.trim();
+    const texto = document.getElementById('noticiaInput').value.trim();
+    if (!titulo || !texto) { alert('Preencha o título e o conteúdo.'); return; }
+
+    let noticias = JSON.parse(localStorage.getItem('noticias') || '[]');
+    noticias.unshift({ titulo, texto, data: new Date().toLocaleString('pt-PT') });
+    localStorage.setItem('noticias', JSON.stringify(noticias));
+
+    document.getElementById('noticiaTitulo').value = '';
+    document.getElementById('noticiaInput').value = '';
+    carregarNoticias();
+}
+
+function carregarNoticias() {
+    let noticias = JSON.parse(localStorage.getItem('noticias') || '[]');
+    const box = document.getElementById('listaNoticias');
+    if (!noticias.length) {
+        box.innerHTML = `<div class="empty"><div class="icon">📰</div><p>Nenhuma notícia publicada.</p></div>`;
+        return;
+    }
+    box.innerHTML = noticias.map((n, i) => `
+        <div class="noticia-item">
+            <div>
+                <h4>${n.titulo}</h4>
+                <p>${n.texto}</p>
+                <time>${n.data}</time>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="removerNoticia(${i})">Apagar</button>
+        </div>
+    `).join('');
+}
+
+function removerNoticia(i) {
+    if (!confirm('Apagar esta notícia?')) return;
+    let n = JSON.parse(localStorage.getItem('noticias') || '[]');
+    n.splice(i, 1);
+    localStorage.setItem('noticias', JSON.stringify(n));
+    carregarNoticias();
+}
+
+// ── CHAT ──
+function enviarMsg() {
+    const aluno = document.getElementById('alunoSelect').value;
+    const texto = document.getElementById('chatInput').value.trim();
+    if (!aluno || !texto) return;
+    let chats = JSON.parse(localStorage.getItem('chats_admin') || '{}');
+    if (!chats[aluno]) chats[aluno] = [];
+    chats[aluno].push({ de: 'Admin', msg: texto, hora: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
+    localStorage.setItem('chats_admin', JSON.stringify(chats));
+    document.getElementById('chatInput').value = '';
+    carregarChat();
+}
+
+function carregarChat() {
+    const aluno = document.getElementById('alunoSelect').value;
+    const box = document.getElementById('chatMsgs');
+    if (!aluno) return;
+    let chats = JSON.parse(localStorage.getItem('chats_admin') || '{}');
+    let msgs = chats[aluno] || [];
+    box.innerHTML = msgs.length ? msgs.map(m => `
+        <div class="msg-bubble ${m.de === 'Admin' ? 'msg-me' : 'msg-other'}">
+            <small style="opacity:0.7;">${m.de} · ${m.hora}</small><br>${m.msg}
+        </div>
+    `).join('') : `<div class="empty"><div class="icon">💬</div><p>Sem mensagens com este aluno.</p></div>`;
+    box.scrollTop = box.scrollHeight;
+}
+
+function enviarSec() {
+    const texto = document.getElementById('secInput').value.trim();
+    if (!texto) return;
+    let msgs = JSON.parse(localStorage.getItem('chat_sec') || '[]');
+    msgs.push({ de: 'Admin', msg: texto, hora: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
+    localStorage.setItem('chat_sec', JSON.stringify(msgs));
+    document.getElementById('secInput').value = '';
+    renderSec();
+}
+
+function renderSec() {
+    let msgs = JSON.parse(localStorage.getItem('chat_sec') || '[]');
+    const box = document.getElementById('secMsgs');
+    box.innerHTML = msgs.length ? msgs.map(m => `
+        <div class="msg-bubble ${m.de === 'Admin' ? 'msg-me' : 'msg-other'}">
+            <small style="opacity:0.7;">${m.de} · ${m.hora}</small><br>${m.msg}
+        </div>
+    `).join('') : `<div class="empty"><div class="icon">📨</div><p>Sem mensagens ainda.</p></div>`;
+    box.scrollTop = box.scrollHeight;
+}
+
+// ── PERFIL ──
+function salvarPerfilAdmin() {
+    alert('✅ Perfil actualizado com sucesso!');
+    abrirPagina('dashboard', null);
+}
+
+// ── SESSÃO ──
+function terminarSessao() {
+    if (confirm('Deseja terminar a sessão?')) {
+        localStorage.removeItem('aluno_logado');
+        window.location.href = 'login.html';
+    }
+}
+
+// ── INIT ──
+atualizarDashboard();
+renderSec();
+</script>
+</body>
+</html>

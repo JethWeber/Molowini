@@ -1,0 +1,11 @@
+services:
+  web:
+    build: .
+    image: molowini-app
+    ports:
+      - "8888:80"
+      - "8000:80"
+    volumes:
+      - ./data:/var/www/html/data
+      - ./uploads:/var/www/html/uploads
+    restart: unless-stopped

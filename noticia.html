@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Área do Aluno • Colégio Molowini</title>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="molowini1.png" alt="Logo">
+        Colégio Molowini
+    </div>
+
+    <nav>
+        <a onclick="mostrar('dashboard')" class="active">Início</a>
+        <a onclick="mostrar('noticias')">Notícias</a>
+        <a onclick="mostrar('pagamentos')">Pagamentos</a>
+        <a onclick="mostrar('confirmacao')">Confirmação</a>
+        <a onclick="mostrar('matricula')">Matrícula</a>
+    </nav>
+</header>
+
+<div class="container" id="conteudo">
+    <!-- Conteúdo dinâmico -->
+</div>
+
+<!-- Chat Flutuante -->
+<div class="chat-btn" onclick="abrirChat()" title="Abrir Chat">💬</div>
+
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-box">
+            <h3>Colégio Molowini</h3>
+            <p>Excelência em formação na área da saúde desde 2024.</p>
+        </div>
+        <div class="footer-box">
+            <h3>Links Rápidos</h3>
+            <p><a href="#" class="footer-link">Início</a></p>
+            <p><a href="#" class="footer-link">Cursos</a></p>
+            <p><a href="#" class="footer-link">Matrícula</a></p>
+        </div>
+        <div class="footer-box">
+            <h3>Contato</h3>
+            <p>📧 molowini@edu.ao</p>
+            <p>📞 +244 923 622 786</p>
+            <p>📍 Luanda, Angola</p>
+        </div>
+    </div>
+
+<script>
+// Carregar dados do aluno
+let aluno = JSON.parse(localStorage.getItem("aluno_logado"));
+
+if(!aluno){
+    window.location.href = "login.html";
+}
+
+// Função para trocar conteúdo
+function mostrar(secao){
+    document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+
+    const c = document.getElementById("conteudo");
+
+    if(secao === "dashboard"){
+        c.innerHTML = `
+        <div class="welcome">
+            <h1>Bem-vindo de volta, <span class="text-primary">${aluno.nome || 'Aluno'}</span>!</h1>
+            <p>Escolha uma das opções abaixo para continuar.</p>
+        </div>
+        <div class="grid">
+            <div class="card">
+                <h2>📢 Últimas Notícias</h2>
+                <p>Exame de Anatomia - 15 de Maio de 2026</p>
+            </div>
+            <div class="card">
+                <h2>💰 Propina</h2>
+                <p><strong>Estado:</strong> <span class="text-success">Em dia</span></p>
+            </div>
+            <div class="card">
+                <h2>📅 Próxima Aula</h2>
+                <p>Enfermagem Clínica • Hoje às 14:00h</p>
+            </div>
+        </div>`;
+    }
+
+    if(secao === "noticias"){
+        c.innerHTML = `<div class="card"><h2>📢 Notícias</h2><p>Ainda não há notícias novas.</p></div>`;
+    }
+
+    if(secao === "pagamentos"){
+        c.innerHTML = `<div class="card"><h2>💳 Pagamentos</h2><p>Não há pagamentos pendentes.</p></div>`;
+    }
+
+    if(secao === "confirmacao"){
+        c.innerHTML = `<div class="card"><h2>✔ Confirmação de Matrícula</h2><p>Envie seus documentos na área de Confirmação.</p></div>`;
+    }
+
+    if(secao === "matricula"){
+        c.innerHTML = `<div class="card"><h2>📝 Matrícula</h2><p>Matrículas para o ano letivo 2026 estão abertas.</p></div>`;
+    }
+}
+
+// Chat
+function abrirChat(){
+    window.location.href = "chat.html";
+}
+
+// Inicialização
+window.onload = () => mostrar('dashboard');
+</script>
+
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat • Colégio Molowini</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+:root {
+    --cyan:    #00eaff;
+    --cyan-dim:#00b8cc;
+    --blue:    #4da6ff;
+    --navy:    #0a1a2f;
+    --navy2:   #0d2240;
+    --navy3:   #112a4a;
+    --glass:   rgba(255,255,255,0.06);
+    --glass2:  rgba(255,255,255,0.11);
+    --border:  rgba(0,234,255,0.13);
+    --border2: rgba(0,234,255,0.28);
+    --text:    #e8f4ff;
+    --muted:   #7a9bb5;
+    --danger:  #ff4d6d;
+    --radius:  14px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    padding: 20px;
+}
+
+#app {
+    display: flex;
+    width: 100%;
+    max-width: 1200px;
+    margin: auto;
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    height: calc(100vh - 40px);
+}
+
+#sidebar {
+    width: 300px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    background: rgba(0,0,0,0.1);
+    padding: 20px;
+}
+
+#perfilAluno {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+#perfilAluno img {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--cyan);
+}
+
+#perfilAluno strong { display: block; font-size: 0.9rem; }
+#perfilAluno span { font-size: 0.75rem; color: var(--cyan); }
+
+.field {
+    width: 100%; padding: 10px 14px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text);
+    outline: none; font-size: 0.85rem; margin-bottom: 15px;
+}
+
+#listaContatos { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+
+.contato {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px; border-radius: 8px; cursor: pointer;
+    transition: 0.2s; border: 1px solid transparent;
+}
+
+.contato:hover { background: var(--glass); }
+.contato.active { background: rgba(0,234,255,0.08); border-color: var(--border); }
+
+.contato img { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--blue); }
+
+.btn-danger {
+    background: rgba(255,77,109,0.15); border: 1px solid rgba(255,77,109,0.3);
+    color: var(--danger); padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 600;
+}
+
+#chatArea { flex: 1; display: flex; flex-direction: column; background: rgba(0,0,0,0.05); }
+
+#chatHeader {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+}
+
+#chatHeader .info { display: flex; align-items: center; gap: 12px; }
+#chatHeader img { width: 36px; height: 36px; border-radius: 50%; }
+
+#msgs { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+
+.msg { max-width: 70%; padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; line-height: 1.4; }
+.msg.me { align-self: flex-end; background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #001830; }
+.msg.other { align-self: flex-start; background: var(--glass); border: 1px solid var(--border); }
+
+#inputArea { display: none; align-items: center; gap: 10px; padding: 15px 20px; border-top: 1px solid var(--border); background: rgba(0,0,0,0.1); }
+
+.send-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: none;
+    background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #001830;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem;
+}
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div id="app">
+    <div id="sidebar">
+        <div id="perfilAluno">
+            <img id="fotoAluno" src="" alt="">
+            <div>
+                <strong id="nomeAluno">Aluno</strong>
+                <span>Online</span>
+            </div>
+        </div>
+        <input type="text" id="searchInput" class="field" placeholder="🔍 Pesquisar contatos..." onkeyup="filtrarContatos()">
+        <div id="listaContatos"></div>
+        <button id="btnSair" class="btn-danger">← Voltar à Área de Aluno</button>
+    </div>
+
+    <div id="chatArea">
+        <div id="chatHeader">
+            <div class="info">
+                <img id="fotoContato" src="molowini1.png" alt="">
+                <h3 id="nomeContato" style="font-family:'Space Grotesk'; font-size:1.05rem;">Selecione um contato</h3>
+            </div>
+        </div>
+        <div id="msgs"></div>
+        <div id="inputArea">
+            <span onclick="document.getElementById('fileImage').click()" style="cursor:pointer; font-size:1.2rem; color:var(--muted)">📎</span>
+            <input type="file" id="fileImage" accept="image/*" class="hidden" onchange="enviarImagem(event)">
+            <input id="msgInput" class="field" placeholder="Digite sua mensagem..." autocomplete="off" style="margin-bottom:0;">
+            <button id="btnSend" class="send-btn">➤</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let aluno = JSON.parse(localStorage.getItem("aluno_logado"));
+if(!aluno){ alert("Você precisa estar logado!"); window.location.href = "login.html"; }
+
+document.getElementById("nomeAluno").textContent = aluno.nome || "Aluno";
+document.getElementById("fotoAluno").src = aluno.foto || "https://via.placeholder.com/60";
+
+let contatos = [{ nome: "Diretor", foto: "molowini1.png" }, { nome: "Secretaria", foto: "molowini1.png" }];
+let atual = null;
+
+function carregarContatos(){
+    document.getElementById("listaContatos").innerHTML = contatos.map((c, i) => `
+        <div class="contato" onclick="abrirChat(${i})">
+            <img src="${c.foto}">
+            <span>${c.nome}</span>
+        </div>`).join("");
+}
+
+function abrirChat(i){
+    atual = contatos[i];
+    document.querySelectorAll(".contato").forEach((c, idx) => c.classList.toggle("active", idx === i));
+    document.getElementById("fotoContato").src = atual.foto;
+    document.getElementById("nomeContato").textContent = atual.nome;
+    document.getElementById("inputArea").style.display = "flex";
+    carregarMensagens();
+}
+
+document.getElementById("btnSend").addEventListener("click", enviarMensagem);
+document.getElementById("msgInput").addEventListener("keypress", e => { if(e.key === "Enter") enviarMensagem(); });
+
+function enviarMensagem(){
+    if(!atual) return;
+    const input = document.getElementById("msgInput");
+    const texto = input.value.trim();
+    if(!texto) return;
+    salvarMensagem(texto, null);
+    input.value = "";
+}
+
+function enviarImagem(e){
+    const file = e.target.files[0];
+    if(!file || !atual) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){ salvarMensagem(null, ev.target.result); };
+    reader.readAsDataURL(file);
+}
+
+function salvarMensagem(texto, imagem){
+    let chats = JSON.parse(localStorage.getItem("chats_escolar") || "{}");
+    if(!chats[atual.nome]) chats[atual.nome] = [];
+    chats[atual.nome].push({
+        de: aluno.nome, msg: texto, img: imagem,
+        hora: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+    });
+    localStorage.setItem("chats_escolar", JSON.stringify(chats));
+    carregarMensagens();
+}
+
+function carregarMensagens(){
+    if(!atual) return;
+    const box = document.getElementById("msgs");
+    let chats = JSON.parse(localStorage.getItem("chats_escolar") || "{}");
+    let mensagens = chats[atual.nome] || [];
+    box.innerHTML = mensagens.map(m => `
+        <div class="msg ${m.de === aluno.nome ? 'me' : 'other'}">
+            <small style="display:block; font-size:0.7rem; opacity:0.8; margin-bottom:3px;"><b>${m.de}</b> • ${m.hora}</small>
+            ${m.msg ? m.msg : ''}
+            ${m.img ? `<img src="${m.img}" style="max-width:100%; border-radius:8px; margin-top:5px; display:block;">` : ''}
+        </div>`).join("");
+    box.scrollTop = box.scrollHeight;
+}
+
+document.getElementById("btnSair").addEventListener("click", () => { window.location.href = "aluno.html"; });
+carregarContatos();
+</script>
+</body>
+</html>

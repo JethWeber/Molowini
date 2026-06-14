@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Molowini Chat - Sistema Escolar</title>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<div id="overlay" class="overlay" onclick="toggleMenu()"></div>
+
+<header class="site-header">
+<div class="header-inner">
+
+<div class="logo-area">
+<img src="molowini1.png">
+<h3>Colégio Molowini</h3>
+</div>
+
+<nav class="site-nav">
+<ul>
+<li><a href="inicio.html">Início</a></li>
+<li><a href="sobre.html">Sobre</a></li>
+<li><a href="curso.html">Cursos</a></li>
+<li><a href="areaadm.html">Área Administrativa</a></li>
+<li><a href="contact.html">Contacto</a></li>
+</ul>
+</nav>
+
+<button class="btn-sair" onclick="logout()">Sair</button>
+
+<div class="hamburger" onclick="toggleMenu()">
+<span></span>
+<span></span>
+<span></span>
+</div>
+
+</div>
+</header>
+
+<div id="sideMenu" class="side-menu">
+<h3>Menu</h3>
+<ul>
+<li><a href="inicio.html">Início</a></li>
+<li><a href="sobre.html">Sobre</a></li>
+<li><a href="curso.html">Cursos</a></li>
+<li><a href="contact.html">Contacto</a></li>
+</ul>
+</div>
+
+<!-- LOGIN -->
+<div class="container" id="loginBox">
+<div class="box">
+<h2>Entrar</h2>
+<input type="text" id="loginId" placeholder="ID do aluno">
+<input type="password" id="loginSenha" placeholder="Senha">
+<button onclick="login()">Entrar</button>
+<div class="link" onclick="mostrarCadastro()">Criar conta</div>
+</div>
+</div>
+
+<!-- CADASTRO -->
+<div class="container" id="cadastroBox" class="hidden">
+<div class="box">
+<h2>Criar Conta</h2>
+<input type="text" id="novoId" placeholder="Novo ID">
+<input type="password" id="novaSenha" placeholder="Senha">
+<button onclick="cadastrar()">Cadastrar</button>
+<div class="link" onclick="voltarLogin()">Voltar ao login</div>
+</div>
+</div>
+
+<!-- CHAT -->
+<div class="chat-container" id="chat">
+
+<div class="sidebar">
+<h3>Conversas</h3>
+<div class="user" onclick="abrirChat('Secretaria')">Secretaria</div>
+<div class="user" onclick="abrirChat('Direção')">Direção</div>
+<div class="user" onclick="abrirChat('Professor')">Professor</div>
+</div>
+
+<div class="chat-area">
+
+<div class="chat-header" id="chatHeader">
+Selecione uma conversa
+</div>
+
+<div class="chat-box" id="chatBox"></div>
+
+<div class="chat-input">
+<input type="text" id="msg" placeholder="Escreva uma mensagem...">
+<button onclick="enviar()">Enviar</button>
+</div>
+
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+<div class="footer-container">
+
+<div class="footer-box">
+<h3>Colégio Molowini</h3>
+<p>Formando líderes para o futuro.</p>
+</div>
+
+<div class="footer-box">
+<h4>Links</h4>
+<a href="inicio.html">Início</a>
+<a href="sobre.html">Sobre</a>
+<a href="curso.html">Cursos</a>
+<a href="contact.html">Contacto</a>
+</div>
+
+<div class="footer-box">
+<h4>Contacto</h4>
+<p>Email: molowini@email.com</p>
+<p>Tel: +244 923 622 786</p>
+</div>
+
+</div>
+
+<div class="footer-bottom">
+<p>© 2026 Colégio Molowini</p>
+</div>
+</footer>
+
+<script>
+let usuarioAtual = "";
+let conversaAtual = "";
+
+/* MENU */
+function toggleMenu(){
+    sideMenu.classList.toggle("open");
+    overlay.classList.toggle("show");
+}
+
+/* LOGIN */
+function login(){
+let id = loginId.value;
+let senha = loginSenha.value;
+
+if(localStorage.getItem(id) === senha){
+    usuarioAtual = id;
+    loginBox.style.display = "none";
+    cadastroBox.style.display = "none";
+    chat.classList.add("active");
+} else {
+    alert("Credenciais inválidas");
+}
+}
+function logout(){
+    sessionStorage.removeItem("auth");
+    location.reload();
+}
+
+
+/* CADASTRO */
+function cadastrar(){
+localStorage.setItem(novoId.value, novaSenha.value);
+alert("Conta criada com sucesso!");
+voltarLogin();
+}
+
+function mostrarCadastro(){
+loginBox.style.display = "none";
+cadastroBox.style.display = "flex";
+}
+
+function voltarLogin(){
+cadastroBox.style.display = "none";
+loginBox.style.display = "flex";
+}
+
+/* CHAT */
+function abrirChat(nome){
+conversaAtual = nome;
+chatHeader.innerText = nome;
+carregarMensagens();
+}
+
+function enviar(){
+if(msg.value === "" || conversaAtual === "") return;
+
+let chave = usuarioAtual + "_" + conversaAtual;
+let dados = JSON.parse(localStorage.getItem(chave)) || [];
+
+dados.push({texto: msg.value, tipo: "me"});
+localStorage.setItem(chave, JSON.stringify(dados));
+
+msg.value = "";
+carregarMensagens();
+}
+
+function carregarMensagens(){
+let chave = usuarioAtual + "_" + conversaAtual;
+let dados = JSON.parse(localStorage.getItem(chave)) || [];
+
+chatBox.innerHTML = "";
+
+dados.forEach(m => {
+    let div = document.createElement("div");
+    div.className = "message " + m.tipo;
+    div.innerText = m.texto;
+    chatBox.appendChild(div);
+});
+
+chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+/* LOGOUT */
+function logout(){
+history.back();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pagamentos • Colégio Molowini</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+:root {
+    --cyan:    #00eaff;
+    --blue:    #4da6ff;
+    --navy:    #0a1a2f;
+    --navy2:   #0d2240;
+    --glass:   rgba(255,255,255,0.06);
+    --glass2:  rgba(255,255,255,0.11);
+    --border:  rgba(0,234,255,0.13);
+    --text:    #e8f4ff;
+    --muted:   #7a9bb5;
+    --success: #43e97b;
+    --radius:  14px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body { font-family: 'Inter', sans-serif; background: var(--navy); color: var(--text); padding: 30px; }
+
+main { max-width: 800px; margin: auto; }
+h2 { font-family: 'Space Grotesk'; font-size: 1.8rem; color: var(--cyan); margin-bottom: 25px; }
+
+.card { background: var(--navy2); border: 1px solid var(--border); border-radius: var(--radius); padding: 25px; margin-bottom: 20px; }
+
+.field {
+    width: 100%; padding: 12px 15px; background: var(--glass); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 0.9rem; outline: none; margin-bottom: 15px; display: block;
+}
+select.field option { background: var(--navy2); }
+
+.btn { padding: 12px 24px; border-radius: 10px; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; }
+.btn-primary { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #001830; width: 100%; }
+
+.payment-card { background: var(--glass); border-left: 4px solid var(--cyan); padding: 15px; border-radius: 8px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<main>
+    <h2>💳 Área de Pagamentos</h2>
+
+    <div class="card">
+        <h3 style="margin-bottom:15px; font-family:'Space Grotesk'">🆕 Fazer Novo Pagamento</h3>
+        <select id="tipoPagamento" class="field">
+            <option value="">Selecione o tipo de pagamento</option>
+            <option value="propina">Propina Mensal</option>
+            <option value="matricula">Matrícula</option>
+        </select>
+        <input type="number" id="valor" class="field" placeholder="Valor em AOA">
+        <select id="metodoPagamento" class="field">
+            <option value="">Escolha o método...</option>
+            <option value="multicaixa">Multicaixa Express</option>
+        </select>
+        <button class="btn btn-primary" onclick="criarPagamento()">Gerar Pagamento</button>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:15px; font-family:'Space Grotesk'">Histórico / Pendentes</h3>
+        <div id="conteudoPagamentos"></div>
+    </div>
+</main>
+
+<script>
+let pagamentos = JSON.parse(localStorage.getItem("pagamentos_aluno")) || [];
+
+function criarPagamento(){
+    const tipo = document.getElementById("tipoPagamento").value;
+    const valor = document.getElementById("valor").value;
+    if(!tipo || !valor) return alert("Preencha todos os campos!");
+
+    pagamentos.unshift({ descricao: tipo, valor: valor, status: "pendente" });
+    localStorage.setItem("pagamentos_aluno", JSON.stringify(pagamentos));
+    render();
+}
+
+function render(){
+    const box = document.getElementById("conteudoPagamentos");
+    box.innerHTML = pagamentos.map(p => `
+        <div class="payment-card">
+            <strong>${p.descricao.toUpperCase()}</strong> - ${p.valor} AOA
+            <br><small style="color:var(--muted)">Status: ${p.status}</small>
+        </div>`).join("");
+}
+render();
+</script>
+</body>
+</html>
